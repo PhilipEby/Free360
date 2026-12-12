@@ -1,44 +1,49 @@
-# FullArcCAD
+# Free360
 
-**FullArcCAD is now open source under the MIT License.** Development of this release is complete, and its source is available for anyone to use, study, modify, redistribute and use commercially under the license terms.
+**A free, Fusion-style 3D CAD for Windows, built on FreeCAD.**
 
-FullArcCAD is a FreeCAD add-on that brings a Fusion 360–style modeling workflow to FreeCAD. It includes a ribbon interface, sketches, solid modeling, surfaces, meshes, drawing tools and an independent sheet metal implementation.
+Free360 gives FreeCAD a modeling workflow that will feel familiar to Fusion 360 users: a ribbon, a browser tree, drag-to-orbit navigation and direct modeling tools. It works in inches or millimeters, following FreeCAD's unit setting.
 
-**開発完了に伴い、FullArcCADのソースをMITライセンスで公開しました。** 利用・改変・再配布・商用利用ができます。FreeCADの拡張機能として、Fusion 360風の操作環境を提供します。
+> **Status: early.** Free360 is a fresh continuation of FullArcCAD (see Credits). It runs today from source on Windows with FreeCAD 1.1. A one-click installer and an Addon Manager listing are planned; see [docs/progress.md](docs/progress.md) and [docs/punch_list.md](docs/punch_list.md).
 
-## Run from source
+## Goals
 
-1. Install a compatible 64-bit FreeCAD separately. The current source entry point targets embedded Python 3.11.
-2. Download this repository as a ZIP and extract it, or clone it with Git.
-3. In FreeCAD, open **Macro → Macros**, set the macro directory to **source-runtime**, then run **FullArcCAD.FCMacro**.
-4. Choose **Settings → Language** and restart to change the UI language.
+- **Install and go.** One Windows download with FreeCAD included, so non-technical users never set up FreeCAD themselves.
+- **Add-on for existing FreeCAD users.** The same code installs into the FreeCAD you already have.
+- **Stays with FreeCAD.** Free360 sits on top of official FreeCAD and does not replace it.
 
-Windows example, from the repository directory in PowerShell:
+## Try it now (from source)
 
-```powershell
-& 'C:\Program Files\FreeCAD 1.1\bin\FreeCAD.exe' "$PWD\source-runtime\FullArcCAD.FCMacro"
-```
+1. Install **FreeCAD 1.1.x (64-bit, Windows)** from [freecad.org](https://www.freecad.org/downloads.php). Free360 needs the Python 3.11 that ships with FreeCAD 1.1.
+2. Download this repository (green **Code** button → **Download ZIP**, then extract it) or clone it with Git.
+3. Start FreeCAD with Free360. In PowerShell, from the repository folder:
 
-Linux example, with a compatible extracted FreeCAD AppImage:
+   ```powershell
+   & 'C:\Program Files\FreeCAD 1.1\bin\freecad.exe' "$PWD\source-runtime\FullArcCAD.FCMacro"
+   ```
 
-```sh
-/path/to/squashfs-root/AppRun "$PWD/source-runtime/FullArcCAD.FCMacro"
-```
+4. **Inches:** go to **Edit → Preferences → General → Units** and:
+   - set Unit system to **Imperial decimal (in, lb)**;
+   - set Number of decimals to **3**;
+   - tick **Ignore project unit system and use the default**.
 
-日本語 — FreeCADの「マクロ → マクロ」でsource-runtimeフォルダーを選び、FullArcCAD.FCMacroを実行します。ソース起動にネイティブコンパイルは不要です。
+See [docs/user_guide.md](docs/user_guide.md) for more.
 
-## Downloads and scope
+## Coming from Fusion 360
 
-- [Windows installer / portable EXE and Linux DEB / TAR](https://github.com/victriokook/fullarccad-downloads/releases/tag/v0.2.307-native.mirror-combine.preview1)
-- [English introduction video](https://youtu.be/rxC4_jMuJPE)
-- [Source code](source-runtime) and [native packaging recipes](build)
+`.f3d` files only open in Fusion: the shapes inside are stored in Autodesk's private ShapeManager format. To bring a part over, open it in Fusion, choose **File → Export → STEP**, then open the STEP file in Free360. The shape comes over at the correct size; the Fusion timeline does not.
 
-This publication contains the current project source, including independent sheet metal preview 41 and the mirrored-body Combine fix. The downloadable binaries predate this MIT publication and may contain earlier licensing text for project-managed additions. The explicit MIT grant here applies to the project-managed material published in this source release. Third-party components retain their own licenses.
+## Credits
+
+- **FullArcCAD** by [victriokook](https://github.com/victriokook/fullarccad-downloads). Free360 started from its MIT source release (upstream commit `d081d44`). Most of the modeling tools here are their work.
+- **FreeCAD** and its community: [freecad.org](https://www.freecad.org). FreeCAD is LGPL-licensed and installed separately.
+
+Free360 is not affiliated with or endorsed by Autodesk. Fusion 360 is a trademark of Autodesk, Inc.
 
 ## License
 
-See [LICENSE](LICENSE), [licensing scope](OPEN-SOURCE.md), and [third-party notices](source-runtime/THIRD_PARTY_NOTICES.md). The bundled MIT reader retains its original notice. FreeCAD and its runtime dependencies are installed separately under their own licenses. The project-maintained code, build scripts, icons, templates, examples and guides are covered by the MIT grant. Legacy FluxCAD copyright notices are retained.
+MIT. See [LICENSE](LICENSE). The FullArcCAD and FluxCAD copyright notices are kept, as the license requires. For what the upstream MIT grant covers, see [OPEN-SOURCE.md](OPEN-SOURCE.md); for third-party components, see [source-runtime/THIRD_PARTY_NOTICES.md](source-runtime/THIRD_PARTY_NOTICES.md). The bundled SolidWorks reader keeps its own MIT notice.
 
-The source is provided as-is under the MIT License. For the supported sheet metal inputs and limitations, see [INDEPENDENT-SHEETMETAL.md](source-runtime/INDEPENDENT-SHEETMETAL.md).
+## Contributing
 
-Questions and bug reports are welcome in GitHub Issues. Public contact: victriokook@gmail.com.
+Bug reports and focused pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
