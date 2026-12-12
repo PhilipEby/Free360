@@ -16,6 +16,7 @@ Known issues and remaining work, most important first. When an item is fixed, mo
 - [ ] **Measure labels overlap.** FreeCAD's measure tool draws labels on top of each other. FullArcCAD's own measure is a mm-only popup. Plan: design section C. Also report the overlap to FreeCAD.
 - [ ] **Starts only as a macro.** Needs packaging as a FreeCAD add-on/workbench (design section A).
 - [ ] **Still branded FullArcCAD.** The window title reads "FullArcCAD — FreeCAD 1.1.4". Branding is set in `source-runtime/product_brand.py`.
+- [ ] **Opens in Japanese on a fresh install.** `i18n.py` defaults `FluxCAD/Language` to `'ja'`. It should follow FreeCAD's language and default to English (design section A). Workaround: 設定 ▾ (Settings) → 表示言語 / Language → English, then restart.
 
 ## Should fix
 
@@ -23,6 +24,7 @@ Known issues and remaining work, most important first. When an item is fixed, mo
 - [ ] **Ctrl+S is taken over.** `save_guard.py` replaces FreeCAD's save behavior. Review it against normal FreeCAD saving.
 - [ ] **Files depend on Free360.** Files that contain Free360 feature objects need Free360 installed to recompute fully. Document this, and check how such files behave in plain FreeCAD.
 - [ ] **Remaining tools in mm:** the rest of the length boxes, the CSV exports (bend table, parameters) and the CAM panels are still mm.
+- [ ] **Translations:** re-translate the messages that change for units in the 8 non-English catalogs (de, es, fr, it, ko, pt-BR, zh-CN, zh-TW). Until then they show English.
 
 ## Later
 

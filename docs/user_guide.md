@@ -12,6 +12,7 @@ Free360 is early. This guide covers what works today, and grows as features land
    - **Target:** `"C:\Program Files\FreeCAD 1.1\bin\freecad.exe" "C:\Users\<you>\Documents\Free360\source-runtime\FullArcCAD.FCMacro"`
    - **Icon (optional):** `build\windows\FullArcCAD.ico`
 4. Double-click the shortcut. FreeCAD opens with the Free360 ribbon.
+5. **If the screen is in Japanese:** click the **設定 ▾** (Settings) button at the top of the window, then **表示言語 / Language → English**, then restart FreeCAD. A later version will follow FreeCAD's language automatically.
 
 A proper installer, and an Addon Manager install, are coming.
 

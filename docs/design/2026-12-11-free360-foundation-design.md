@@ -45,6 +45,7 @@ The first user is the maintainer, who works in inches and is moving off Fusion n
 - Code signing.
 - Renaming internal modules or settings groups (`fluxcad`, `FluxCAD/*`). Renaming them adds risk and pays nothing back.
 - Converting every length box. This phase covers the daily tools; the rest is the next phase.
+- Re-translating the 8 non-English catalogs for messages that change.
 
 ## Anti-goals (would be a failure even if it "works")
 
@@ -67,7 +68,7 @@ The first user is the maintainer, who works in inches and is moving off Fusion n
 
 | Option | Trade-off | Chosen |
 |---|---|---|
-| A FreeCAD workbench named "Free360", plus FreeCAD's own "start up workbench" preference | The standard FreeCAD mechanism. Plain FreeCAD stays one click away, and the standalone installer only has to change that preference. | **Yes** |
+| A FreeCAD workbench named "Free360" that works as a launcher, plus FreeCAD's own "start up workbench" preference | Uses the standard FreeCAD mechanisms. Plain FreeCAD stays reachable through the existing "Return to FreeCAD standard UI" command, and the standalone installer only has to change that one preference. | **Yes** |
 | Start automatically from `InitGui.py` every time FreeCAD opens | Simple, but it takes over FreeCAD for every add-on user and leaves no way back to plain FreeCAD short of uninstalling. | No |
 | Keep the macro and the shortcut | Can't be installed from the Addon Manager. | No (the try-out shortcut stays until packaging lands) |
 
@@ -92,7 +93,15 @@ The first user is the maintainer, who works in inches and is moving off Fusion n
 ### A. Add-on packaging and branding
 
 - **Layout:** `package.xml` at the repository root (Addon Manager metadata: name Free360, MIT, Windows, FreeCAD ≥ 1.1, < 1.2) declares a workbench whose code lives in `source-runtime/`.
-- **The workbench:** `InitGui.py` registers `Free360Workbench`. Activating it runs the existing startup path (the same steps as `FullArcCAD.FCMacro`) once per session. If FreeCAD's Python isn't 3.11, the user gets a plain-language message naming the supported FreeCAD version, not a traceback.
+- **The workbench is a launcher:**
+  - `InitGui.py` registers `Free360Workbench`. Activating it runs the existing startup path (the same steps as `FullArcCAD.FCMacro`) once per session.
+  - Free360 does not try to stay the active workbench. As today, it switches between FreeCAD's Part, Sketcher, Surface and TechDraw workbenches internally (`fluxcad.py` activates `PartWorkbench` at start), hides the other toolbars, and hides the menu bar.
+  - **Leaving:** the existing ribbon command "Return to FreeCAD standard UI" (`Workspace.restore()`).
+  - **Coming back:** picking Free360 in the workbench list again. Verify that `restore()` leaves the workbench list and menus usable; that is part of the builder's check on clean shutdown below.
+- **Python version check:** if FreeCAD's Python isn't 3.11, the user gets a plain-language message naming the supported FreeCAD version, not a traceback.
+- **Language:**
+  - Free360 follows FreeCAD's own language setting (`General/Language`). It uses English when that setting is unset or names a language Free360 has no catalog for.
+  - Today FullArcCAD defaults to Japanese (`i18n.py`, `FluxCAD/Language` defaults to `'ja'`). The Free360 language menu keeps working and, as now, also sets FreeCAD's language.
 - **Starting automatically:** this uses FreeCAD's own preference (Preferences → General → "Start up workbench" / `AutoloadModule`), so there is one source of truth. The maintainer sets it to Free360; the future standalone installer sets it by default.
 - **Maintainer install:** a directory junction from `%APPDATA%\FreeCAD\v1-1\Mod\Free360` to the working copy, so code changes take effect on restart. This replaces the try-out shortcut.
 - **Branding:**
@@ -103,12 +112,26 @@ The first user is the maintainer, who works in inches and is moving off Fusion n
 
 ### B. Decimal inches
 
+- **Free360 mirrors FreeCAD's schema:**
+  - Boxes and messages show exactly what FreeCAD's own displays show for the active schema.
+  - With the recommended setting, Imperial decimal, that means decimal inches everywhere.
+  - Free360 does not force decimal inches under other schemas. Otherwise its boxes would disagree with FreeCAD's own dialogs.
 - **Pure helpers** (no Qt), in a new module `length_units.py`:
   - `format_length(mm) -> str`: formats through FreeCAD's active unit schema and decimals setting.
   - `parse_length(text) -> float` (mm):
-    - accepts `2`, `2 in`, `2"`, `1/2"`, `3'6"`, `50 mm`;
-    - raises `ValueError` on bad text, with no guessing;
-    - a bare number means inches in any inch schema (US customary, Imperial decimal, Building US, Imperial civil) and millimeters in metric schemas.
+    - accepts anything FreeCAD's quantity parser accepts (e.g. `2 in`, `2"`, `1/2"`, `3'6"`, `50 mm`, `0.5 ft`), plus a bare number;
+    - raises `ValueError` on bad text, with no guessing.
+  - A bare number means the schema's main length unit:
+
+    | Schema | Bare number means |
+    |---|---|
+    | Standard, FEM, Metric small parts | mm |
+    | MKS, Meter decimal | m |
+    | Building Euro | cm |
+    | US customary, Imperial decimal, Building US | in |
+    | Imperial civil | ft |
+
+  - **Round-trip test:** for every schema, the text `format_length` produces must parse back to the same value within display precision. If FreeCAD's parser can't read one schema's output (for example Building US fractions), boxes under that schema show decimal inches (or mm for metric) instead. Record that choice in this document.
 - **Qt box**, in a new module `length_box.py`: `LengthSpinBox(QDoubleSpinBox)`.
   - `value()`, `setValue()`, `setRange()` and the signals stay in mm, so callers don't change.
   - Display and parsing go through `length_units`.
@@ -116,17 +139,26 @@ The first user is the maintainer, who works in inches and is moving off Fusion n
   - Internal precision is separate from display decimals.
 - **Phase 1 tools:**
   - the three shared factories (`TransformPanel.number`, `drawing.spin`, `extrude_panel.spin`);
-  - Move (`drag_move.py`), Extrude, Hole, Fillet/Chamfer (`edge_panel.py`) and the sketch dimension panel;
+  - the shared values dialog `Workspace.values()` in `fluxcad.py`. It serves Box, Cylinder, Rectangle sketch, Move solid and Edit extrusion, and drop its "units: mm" note;
+  - Move (`drag_move.py`), Extrude, Hole and Fillet/Chamfer (`edge_panel.py`);
+  - the sketch grid-spacing box in `sketch_panel.py`. Under an inch schema its 0.1/0.5/1 mm preset buttons become 1/16, 1/8 and 1/4 in;
   - the status and result messages in those same tools, via `format_length`.
+- **Not needed:** FreeCAD's own Sketcher dimension dialog already follows the unit setting.
+- **Translations:**
+  - A message whose text changes to become unit-aware gets a new lookup key, so the 8 non-English catalogs show English for that message until it is re-translated. That is accepted for this phase; re-translation is on the punch list.
+  - Japanese shows its source text, as now.
 - **Left alone:** angle boxes and count boxes.
 - **Next phase:** the remaining length boxes, the other messages, `parameters.py` units, and CSV exports. DXF already declares mm in its header and stays as it is.
 
 ### C. Measure panel
 
 - **Opening it:**
-  - The ribbon's "Measure" action opens the Free360 panel; the keyboard shortcut is I, as in Fusion.
-  - FreeCAD's own measure tool stays reachable from FreeCAD's menus.
-- **Picking:** first pick, then an optional second pick. Results update right away. "Restart" clears the picks; Esc closes the panel.
+  - The new panel replaces `native_measure` (FreeCAD's `Std_Measure`) as the default "Measure" in the ribbon's Inspect groups. The keyboard shortcut is I, as in Fusion.
+  - FreeCAD's own measure tool stays reachable through command search.
+- **The existing popup stays:** FullArcCAD's `measure` popup keeps its job for meshes and for adding up the bounds and volumes of 3 or more bodies. It is relabeled "Body Properties", and its numbers go through `format_length`.
+- **Picking:**
+  - A filter at the top of the panel chooses between "Faces, edges, points" (the default) and "Bodies" (a click picks the whole body), like Fusion's selection filter.
+  - First pick, then an optional second pick. Results update right away. "Restart" clears the picks; Esc closes the panel.
 - **Results with one pick:**
   - Edge: length, plus radius and diameter if it's circular.
   - Face: area, plus radius if it's cylindrical.
